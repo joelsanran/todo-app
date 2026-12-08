@@ -4,14 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\Task;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class TaskController extends Controller
 {
-    // Mostrar las tareas, filtros y contador
+    private array $messages = ['title.required' => 'Escribe un título para la tarea.'];
+
     public function index(Request $request)
     {
         $filter = $request->query('filter', 'todas');
-
         $query = Task::latest();
 
         if ($filter === 'pendientes') {
@@ -20,40 +21,39 @@ class TaskController extends Controller
             $query->where('completed', true);
         }
 
-        $tasks = $query->get();
-        $pending = Task::where('completed', false)->count();
-
-        return view('tasks.index', compact('tasks', 'filter', 'pending'));
+        return Inertia::render('Tasks/Index', [
+            'tasks' => $query->get(),
+            'filter' => $filter,
+            'pending' => Task::where('completed', false)->count(),
+            'total' => Task::count(),
+        ]);
     }
 
-    // Crear una tarea
     public function store(Request $request)
     {
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'priority' => ['required', 'in:baja,media,alta'],
-        ]);
+        ], $this->messages);
 
         Task::create($data);
 
         return back()->with('success', 'Tarea creada.');
     }
 
-    // Editar o marcar como hecha
     public function update(Request $request, Task $task)
     {
         $data = $request->validate([
             'title' => ['sometimes', 'required', 'string', 'max:255'],
             'priority' => ['sometimes', 'required', 'in:baja,media,alta'],
             'completed' => ['sometimes', 'boolean'],
-        ]);
+        ], $this->messages);
 
         $task->update($data);
 
         return back()->with('success', 'Tarea actualizada.');
     }
 
-    // Eliminar
     public function destroy(Task $task)
     {
         $task->delete();

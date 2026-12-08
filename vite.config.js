@@ -1,3 +1,5 @@
+import vue from '@vitejs/plugin-vue';
+import inertia from '@inertiajs/vite';
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
@@ -15,6 +17,8 @@ export default defineConfig({
             ],
         }),
         tailwindcss(),
+        inertia(),
+        vue(),
     ],
     server: {
         watch: {

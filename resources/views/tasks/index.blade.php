@@ -29,12 +29,28 @@
         <button>Agregar</button>
     </form>
 
+    {{-- Filtros y contador --}}
+    <nav>
+        @foreach (['todas', 'pendientes', 'completadas'] as $option)
+            <a href="{{ route('tasks.index', ['filter' => $option]) }}"
+               class="{{ $filter === $option ? 'active' : '' }}">
+                {{ ucfirst($option) }}
+            </a>
+        @endforeach
+    </nav>
+
+    <p class="counter">
+        Tareas pendientes: <strong>{{ $pending }}</strong>
+    </p>
+
     {{-- Lista --}}
     <ul>
         @forelse ($tasks as $task)
             <li class="{{ $task->completed ? 'done' : '' }}">
                 <span class="title">{{ $task->title }}</span>
-                <small class="priority {{ $task->priority }}">{{ ucfirst($task->priority) }}</small>
+                <small class="priority {{ $task->priority }}">
+                    {{ ucfirst($task->priority) }}
+                </small>
 
                 {{-- Completar o desmarcar --}}
                 <form method="POST" action="{{ route('tasks.update', $task) }}">

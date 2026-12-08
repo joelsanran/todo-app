@@ -7,12 +7,23 @@ use Illuminate\Http\Request;
 
 class TaskController extends Controller
 {
-    // Mostrar las tareas
-    public function index()
+    // Mostrar las tareas, filtros y contador
+    public function index(Request $request)
     {
-        $tasks = Task::latest()->get();
+        $filter = $request->query('filter', 'todas');
 
-        return view('tasks.index', compact('tasks'));
+        $query = Task::latest();
+
+        if ($filter === 'pendientes') {
+            $query->where('completed', false);
+        } elseif ($filter === 'completadas') {
+            $query->where('completed', true);
+        }
+
+        $tasks = $query->get();
+        $pending = Task::where('completed', false)->count();
+
+        return view('tasks.index', compact('tasks', 'filter', 'pending'));
     }
 
     // Crear una tarea
